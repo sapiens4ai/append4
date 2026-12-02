@@ -1,0 +1,31 @@
+cabal-version: 3.6
+name: append4
+version: 0.2.0.0
+build-type: Simple
+license: LicenseRef-Sustainable-Use-1.0
+license-file: LICENSE.md
+extra-source-files: cbits/lmdb/README.md, cbits/lmdb/LICENSE, cbits/lmdb/COPYRIGHT, cbits/lmdb/CHANGES
+library
+  exposed-modules: Append4, Append4.Flat, Append4.KV, Append4.Key, Append4.Convert, Append4.LMDB
+  other-modules: Append4.ScalarDB
+  hs-source-dirs: src
+  c-sources: cbits/lmdb/mdb.c, cbits/lmdb/midl.c
+  include-dirs: cbits/lmdb
+  install-includes: lmdb.h, midl.h
+  if os(windows)
+    hsc2hs-options: --cross-compile --via-asm
+  default-language: Haskell2010
+  default-extensions: OverloadedStrings, ScopedTypeVariables, DeriveGeneric
+  ghc-options: -Wall -Werror=incomplete-patterns
+  build-depends: base >=4.18 && <5, aeson, bytestring, containers, text, stm, async, binary, directory, filepath, filelock, scientific, vector, cryptohash-sha256
+  if !os(windows)
+    build-depends: unix
+    extra-libraries: pthread
+
+executable append4-fixture
+  main-is: Fixture.hs
+  hs-source-dirs: spec
+  default-language: Haskell2010
+  default-extensions: OverloadedStrings, ScopedTypeVariables
+  ghc-options: -threaded -Wall
+  build-depends: base, append4, aeson, bytestring, containers, text, directory, filepath, async, stm
